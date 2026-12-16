@@ -1,0 +1,1430 @@
+🧠 What you built (big picture)
+
+You used Hyper-V to create a mini network inside your laptop:
+
+🖥️ VM 1 = Domain Controller (Server)
+💻 VM 2 = Client machine
+🔌 Virtual Switch = Network connection between them
+🌐 IP addresses = How they find each other
+So basically, you created your own private enterprise network in software.
+
+ 
+
+⚙️ Step-by-step: How it works
+
+1. Hyper-V (the foundation)
+
+Hyper-V is called a hypervisor.
+
+👉 It lets one physical laptop run multiple virtual computers (VMs).
+
+So your setup looks like this:
+
+Your Laptop (Host OS)
+└── Hyper-V
+      ├── VM1 (Domain Controller)
+      └── VM2 (Client)
+
+ 
+
+2. Virtual Machines (VMs)
+
+✅ Domain Controller VM (Server)
+
+This is the brain of the network:
+
+Runs Active Directory (AD)
+Manages:
+Users
+Passwords
+Logins
+Policies
+Example:
+
+You create a user: john@company.local
+Any domain-joined machine can log in with it
+ 
+
+✅ Client VM
+
+This simulates a normal computer in a company.
+
+Joins the domain
+Talks to the Domain Controller
+Logs in using domain accounts
+ 
+
+3. Virtual Switch (VERY important)
+
+This is what connects both VMs.
+
+Think of it like a network switch/router inside your laptop.
+
+Types (in Hyper-V):
+
+External → connects to real network
+Internal → host + VMs
+Private → VMs only ✅ (likely what you used)
+ 
+
+👉 What yours probably looks like:
+
+[ VM1 - Domain Controller ]
+        │
+        │ (Virtual Switch)
+        │
+[ VM2 - Client ]
+
+No internet needed — just a private network.
+
+ 
+
+4. IP Addresses (how they communicate)
+
+You manually gave each VM an IP, something like:
+
+Domain Controller:
+192.168.1.10
+Client:
+192.168.1.20
+Why this matters:
+
+IP addresses = unique identity on the network
+
+The client needs the server’s IP to find it.
+
+ 
+
+5. DNS (critical part — often missed!)
+
+Your Domain Controller also acts as a DNS server.
+
+👉 This is what actually makes domain login work.
+
+Example:
+
+Client tries to find:
+
+mydomain.local
+
+DNS translates that to:
+
+192.168.1.10  (Domain Controller)
+
+✅ That’s how the client knows where the domain lives.
+
+ 
+
+6. Domain Join (key moment)
+
+On the client VM, you did something like:
+
+System → Join Domain → mydomain.local
+
+Behind the scenes:
+
+Client asks DNS: “Where is the domain?”
+DNS → gives Domain Controller IP
+Client connects to DC
+DC authenticates and joins it
+ 
+
+7. Login Flow
+
+When you log into the client VM:
+
+Username: mydomain\user1
+Password: *****
+
+Here’s what happens:
+
+Client sends login request to Domain Controller
+Domain Controller checks Active Directory
+If correct → access granted ✅
+ 
+
+🔄 Full Flow (simple diagram)
+
+[ Client VM ]
+   │
+   │ 1. Uses IP + DNS
+   ▼
+[ Domain Controller VM ]
+   │
+   │ 2. Authenticates user
+   ▼
+✔ Login success
+
+ 
+
+🔐 Why this matters (especially for OT security)
+
+Your setup simulates a real corporate/industrial network:
+
+Central authentication ✅
+Network segmentation ✅
+Controlled access ✅
+In OT environments:
+
+Domain controllers control operator machines
+Clients = HMIs, engineering stations, etc.
+ 
+
+🧩 Quick summary
+
+You built:
+
+✅ Hyper-V → platform to run VMs
+✅ Virtual switch → connects VMs like a network
+✅ Domain Controller → manages users + authentication
+✅ Client VM → joins domain and uses it
+✅ IP addresses → allow communication
+✅ DNS → helps find the domain
+ 
+
+✅ If you want next steps (highly recommended)
+
+You can level this up by trying:
+
+Add a third VM (attacker machine / Kali Linux)
+Use tools like:
+ping
+nslookup
+netstat
+Break & fix things:
+Wrong DNS → see failure
+Wrong IP → no communication
+Try:
+Group Policy (GPO)
+File sharing
+Remote Desktop
+ 
+
+ 
+
+Group Policy Export, Domain Integration & Compliance Audit
+
+ 
+
+ 
+
+1.0 Intro
+
+ 
+
+In the Operational Technology (OT) Cybersecurity department, the primary objective is to identify, prevent, and defend against cyber threats targeting industrial systems. Security frameworks such as the NIST Cybersecurity Framework are widely used across industrial environments to ensure structured risk management and protection strategies.
+
+ 
+
+One of the most critical aspects of OT security is protecting field laptops. These devices are used for testing and operational purposes and are connected to the LAN network. If compromised, they can introduce significant risks to industrial systems, potentially resulting in severe operational disruption or safety incidents.
+
+ 
+
+To mitigate these risks, several physical security measures are already in place. These include input guards, resistance to environmental damage (such as water), camera covers, and restrictions on USB access to prevent unauthorized external devices.
+
+However, beyond physical protections, software-based security controls are equally critical. This report focuses on the implementation of centralized security policies to protect OT field laptops connected to a server within a controlled network environment
+
+ 
+
+ 
+
+ 
+
+1.1 Network Architecture
+
+ 
+
+ 
+
+Index Figure 1
+
+ 
+
+The network architecture consists of a Domain Controller and a client machine within an isolated virtual network. This setup enables centralized management of security policies across all connected systems.
+
+ 
+
+ 
+
+ 
+
+2.0 Lab Setup
+
+The lab environment was designed to simulate a secure and isolated OT network using virtualization. This setup allows safe testing of domain integration, Group Policy implementation, and compliance auditing without impacting production systems.
+
+ 
+
+2.1 Initial System Prep
+
+ 
+
+To prepare the OT laptop for testing, it was necessary to bypass the Windows out-of-box experience (OOBE) network requirement. During setup, Windows forces a network connection before proceeding.
+
+ 
+
+To bypass this, the Command Prompt was opened using:
+
+ 
+
+Shift + F10
+
+ 
+
+Then the following command was executed:
+
+ 
+
+OOBE\BYPASSNRO
+
+ 
+
+This command restarts the system and enables the option to continue setup without an internet connection. After restarting, an additional option appeared allowing the setup process to proceed offline.
+
+ 
+
+ 
+
+Hyper-V, Microsoft’s built-in virtualization platform, was installed using the following commands:
+
+ 
+
+dism.exe /Online /Enable-Feature /FeatureName:Microsoft-Hyper-V /All
+
+OR
+
+Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
+
+ 
+
+ 
+
+Hyper-V allows the creation of virtual machines (VMs), enabling the simulation of isolated network environments and safe testing using snapshots (checkpoints).
+
+ 
+
+Virtual Machine Setup
+
+Two virtual machines were created:
+
+Domain Controller (DC1)
+Client Machine ( TEST-CLIENT)
+ 
+
+Disk Configuration
+
+Domain Controller (DC1):
+Contains a single virtual hard disk (VHDX)
+Hosts OS, Active Directory, and Group Policy services
+Client Machine:
+Backup image disk (original OT system)
+Active VHDX (current working system)
+Virtual DVD drive (ISO file)
+This setup allows comparison between the original local policy system and the domain-managed environment.
+
+ 
+
+Domain Configuration
+
+An Active Directory domain was created:
+
+Domain Name: intern.local
+Domain Controller IP: 192.168.1.1
+Client IP: 192.168.1.3
+A user account named Paul was created and used for domain login.
+
+ 
+
+Both systems were connected using a private virtual network switch, ensuring full isolation from external networks.
+
+The OT laptop system was created using a Veeam backup image, which captures the full system state of a machine. This backup was converted into a virtual hard disk (VHDX) for use in Hyper-V.
+
+Additionally, a Windows ISO file was externally downloaded and mounted to the VM using a virtual DVD drive for installation and recovery purposes.
+
+ 
+
+ 
+
+ 
+
+2.2 Active Directory Components
+
+Active Directory is composed of several key components that enable centralized management and secure access control within the domain environment. Users represent individual accounts that are able to authenticate and access resources within the domain. Each user account is uniquely identified and can be assigned specific permissions based on their role. In addition to users, all domain-joined machines are represented as computer objects within Active Directory. This allows administrators to manage devices centrally and apply Group Policies consistently across systems.
+
+Administrative access within the domain is controlled through privileged accounts, primarily the Domain Administrator, who has full control over all domain resources. This includes the ability to create and manage user accounts, configure systems, and enforce security policies. Authentication plays a critical role in the environment, as all client machines must verify their identity with the Domain Controller before being granted access. This centralized authentication process enables consistent security enforcement, ensuring that only authorized users and devices can operate within the network.
+
+ 
+
+2.3 Issues Encountered
+
+During the lab setup, an issue was encountered related to virtual machine generation compatibility. Initially, the virtual machine was created using Generation 1, which resulted in a failure to boot when attempting to run a Windows 11 image. This issue occurred due to the limitations of Generation 1 virtual machines, which rely on legacy BIOS firmware and have restricted support for modern operating systems. These virtual machines do not support UEFI-based booting, which is required by newer operating systems such as Windows 11.
+
+To resolve this issue, the virtual machine was recreated using Generation 2. Generation 2 virtual machines support UEFI firmware, Secure Boot capabilities, and are fully compatible with modern operating systems. After switching to Generation 2, the system successfully booted, and the issue was resolved. This highlighted the importance of selecting the correct virtual machine configuration when working with newer operating systems in a virtualized environment.
+
+ 
+
+ 
+
+ 
+
+3.0 Policy export
+
+ 
+
+3.1 Objective
+
+Extract the existing Local Group Policy (LGP) from the OT endpoint.
+
+
+3.1.1  Local Group Policy (LGP)
+
+Local Group Policy (LGP) refers to security and system configurations applied to a single standalone Windows machine. These policies are not centrally managed and exist only on the device.
+
+This phase involved extracting these settings so they could be reused in a domain-based Group Policy Object (GPO).
+
+ 
+
+3.2 Implementation
+
+The export was performed using Microsoft’s LGPO.exe utility.
+
+During initial attempts, multiple errors occurred, including:
+
+Invalid directory name for GPO backup
+
+ 
+
+ 
+
+3.3 Issue Analysis
+
+The issue was caused by incorrect command syntax and the use of invalid or non-existent directory paths. The LGPO utility requires a properly structured command as well as a valid, pre-existing directory to store the exported policy. When these requirements are not met, the tool is unable to execute successfully and returns errors such as “Invalid directory name for GPO backup.” This highlighted the importance of ensuring both accurate command formatting and proper directory preparation before running LGPO operations.
+
+ 
+
+3.4 Resolution
+
+ 
+
+The issue was resolve by first creating a valid directory at the path
+
+C:\GPOTEST
+
+which provided a proper location for the exported files. After this, the user navigated to the directory where the LGPO executable was located to ensure the command would run correctly.
+
+ 
+
+The correct command,
+
+LGPO.exe /b C:\GPOTEST
+
+was then executed with the appropriate syntax and valid path, allowing the export process to run without further errors.
+
+ 
+
+3.5 Outcome
+
+The export completed successfully and generated a backup folder identified by a unique GUID. Within this folder, separate Machine and User policy configurations were created, containing the security settings from the local system. This exported policy serves as a critical baseline for the next phases of the project, including domain Group Policy implementation and compliance auditing, ensuring that the original security configuration can be analyzed and reused within a centralized management framework.
+
+ 
+
+ 
+
+ 
+
+4.0 GPO Implementation
+
+The Group Policy Object (GPO) implementation phase involved transferring the exported Local Group Policy into the domain environment and ensuring it applied correctly to the client system. During this process, several issues were encountered related to virtual machine handling, Active Directory configuration, and policy application. These challenges were resolved through structured troubleshooting and reinforced best practices for managing domain-based environments.
+
+ 
+
+4.1 GPO Implementation Issues and Resolution
+
+The first issue occurred while transferring the exported Group Policy backup into the Domain Controller virtual machine. This was caused by manually mounting and modifying the VHD file outside of Hyper-V rather than using supported file transfer methods. As a result, the virtual machine failed to boot, and the mounted disk showed no accessible file system. This indicated potential disk corruption or partition inaccessibility. The issue highlighted that direct modification of VHD files is unsafe and can disrupt the integrity of the virtual machine.
+
+ 
+
+The environment was recovered by reverting to a stable checkpoint and rebuilding the Domain Controller where necessary. To prevent similar issues, file transfers should always be performed using supported methods such as Enhanced Session Mode, shared folders, or ISO mounting. This ensures that the virtual disk remains intact and avoids corruption.
+
+A second issue was encountered during Active Directory configuration. The Organizational Unit (OU) required for linking the GPO was not visible in the Group Policy Management Console. This was due to the OU being incorrectly created under “Domain Users,” which is a security group rather than a valid container for policy application. Since Group Policies can only be linked to OUs within the domain hierarchy, this prevented the GPO from being applied. The issue was resolved by recreating the OU under the correct domain structure. Once placed correctly, the OU became visible and allowed successful GPO linkage.
+
+Another issue arose after linking the GPO, where the policy did not apply to the client system. Running the update command showed no errors, yet no policies were being enforced. Verification using the following command showed that no Group Policy Objects were applied:
+
+ 
+
+gpresult /r
+
+This was caused by missing permissions in the GPO’s Security Filtering and Delegation settings. Without including groups such as Domain Users or Domain Computers, the policy could not be applied. After adding the correct security principals, the policy successfully applied and the system reflected the expected configuration.
+
+ 
+
+4.2 Validation and Operational Considerations
+
+To ensure that the GPO was properly applied, system validation steps were performed after each configuration change. Policy updates were forced using the following command:
+
+ 
+
+gpupdate /force
+
+ 
+
+After running this command, systems were restarted where required to ensure full application of policies. Verification was then completed using gpresult to confirm that the correct GPO was applied to the client machine.
+
+It was also observed that administrative practices play a significant role in policy enforcement. Using local administrator accounts can bypass certain domain-level controls, whereas domain users are fully subject to Group Policy enforcement. For accurate testing, policies should always be validated under a domain user account.
+
+Additionally, proper virtual machine configuration is essential for domain functionality. The environment must include a Domain Controller and a domain-joined client system with correct DNS settings pointing to the Domain Controller. Any misconfiguration in DNS or domain join can prevent policies from applying correctly.
+
+Care must also be taken when using Hyper-V checkpoints, particularly with Domain Controllers. Reverting to a previous state can cause inconsistencies within Active Directory, leading to authentication failures or policy issues. In such cases, policy files and SYSVOL integrity may need to be rechecked.
+
+ 
+
+ 
+
+ 
+
+5.0Audit & Analysis
+
+ 
+
+Figure 2.0-.3 – 3.0-.5
+
+  To evaluate the effectiveness of implemented Group Policies, validate their application using gpresult, and assess compliance against CIS Windows benchmarks and ISA/IEC 62443-2-1 requirements.
+
+This section evaluated the effectiveness of the implemented Group Policies by analyzing the exported GPO reports and validating policy application using gpresult. The results confirmed that only the Default Domain Policy and Default Domain Controllers Policy were applied to the system, while the custom New Policy GPO was not applied. This indicates a misconfiguration in OU linking, scope, or security filtering. Although Group Policy processing completed successfully with no errors, the absence of the custom GPO in the applied list shows that centralized security controls are not being enforced, making the implementation operationally ineffective despite a functioning infrastructure.
+
+The review of password policy settings revealed several critical weaknesses when compared against CIS benchmarks. The system is configured with no password history, a minimum password age of 0 days, and most critically, a minimum password length of 0 characters, which violates all standard security requirements. While password complexity is enabled and reversible encryption is disabled, these controls do not compensate for the lack of a strong password baseline. The following table summarizes the findings:
+
+Policy
+
+Observed Setting
+
+Compliance
+
+Risk
+
+Password History
+
+0 passwords
+
+Gap
+
+High
+
+Maximum Password Age
+
+42 days
+
+Acceptable
+
+Medium
+
+Minimum Password Age
+
+0 days
+
+Gap
+
+Medium
+
+Minimum Password Length
+
+0 characters
+
+Critical
+
+High
+
+Password Complexity
+
+Enabled
+
+Compliant
+
+Low
+
+Reversible Encryption
+
+Disabled
+
+Compliant
+
+Low
+
+In addition to weak password controls, the account lockout policy is completely disabled, as the lockout threshold is set to 0 attempts. This means there is no protection against repeated login attempts, significantly increasing the risk of brute-force attacks. This is considered a critical security gap within both enterprise IT and OT environments. The configuration is shown below:
+
+Policy
+
+Observed Setting
+
+Compliance
+
+Risk
+
+Account Lockout Threshold
+
+0 attempts
+
+Critical
+
+High
+
+The Kerberos policy settings were also reviewed and found to be within acceptable default ranges. Ticket lifetimes and synchronization tolerances align with standard configurations and do not pose immediate security concerns. However, these settings alone are not sufficient to ensure overall system security without strong authentication and lockout controls.
+
+ 
+
+Policy
+
+Observed Setting
+
+Status
+
+Service Ticket Lifetime
+
+600 minutes
+
+Acceptable
+
+User Ticket Lifetime
+
+10 hours
+
+Acceptable
+
+Ticket Renewal
+
+7 days
+
+Acceptable
+
+Clock Sync Tolerance
+
+5 minutes
+
+Acceptable
+
+ 
+
+Overall, the audit confirms that while the Group Policy infrastructure is functioning correctly and domain policies are applied as expected, the system relies heavily on insecure default configurations. The failure of the custom GPO to apply, combined with weak authentication policies, results in a high-risk security posture. The environment does not meet CIS benchmark requirements or ISA/IEC 62443 standards, and immediate remediation is required to enforce centralized security controls, strengthen authentication mechanisms, and ensure proper GPO deployment across OT systems.
+
+ 
+
+ 
+
+5.1 Remediation
+
+ 
+
+I used the CSI benchmark (Microsoft OS 2025)
+
+ 
+
+I changed the setting to this
+
+Policy
+
+Observed Setting
+
+Compliance
+
+Risk
+
+Password History
+
+24 passwords
+
+Gap
+
+low
+
+Maximum Password Age
+
+60 days
+
+Acceptable
+
+low
+
+Minimum Password Age
+
+1 days
+
+Gap
+
+low
+
+Minimum Password Length
+
+14 characters
+
+Critical
+
+low
+
+Password Complexity
+
+Enabled
+
+Compliant
+
+low
+
+Reversible Encryption
+
+Disabled
+
+Compliant
+
+low
+
+ 
+
+ 
+
+Policy
+
+Observed Setting
+
+Compliance
+
+Risk
+
+Account Lockout Threshold
+
+4 attempts
+
+Critical
+
+low
+
+ 
+
+ 
+
+Policy
+
+Observed Setting
+
+Status
+
+Service Ticket Lifetime
+
+600 minutes
+
+Acceptable
+
+User Ticket Lifetime
+
+10 hours
+
+Acceptable
+
+Ticket Renewal
+
+7 days
+
+Acceptable
+
+Clock Sync Tolerance
+
+5 minutes
+
+Acceptable
+
+ 
+
+ 
+
+Group Policy Evaluation and Findings
+
+The evaluation showed that only the Default Domain Policy and Default Domain Controllers Policy were applied. A custom Group Policy Object (GPO), named New Policy, was not applied, indicating a likely issue with Organizational Unit (OU) linking, scope configuration, or security filtering.
+
+Although Group Policy processing completed without errors, the failure of the custom GPO to apply means centralized security controls were not effectively enforced.
+
+ 
+
+ 
+
+Overall Assessment
+
+The audit confirms that while the Group Policy infrastructure is functioning correctly, the system relies heavily on insecure default configurations. The failure of the custom GPO to apply, combined with weak authentication and access control policies, creates a high-risk security posture.
+
+The current environment does not meet CIS benchmark standards r ISA/IEC 62443 requirements. Immediate remediation is necessary to:
+
+Correct GPO deployment issues
+Enforce strong password policies
+Enable account lockout protections
+Ensure consistent and centralized enforcement of security controls
+ 
+
+ 
+
+6.0 Conclusion
+
+ 
+
+In conclusion, the GPO implementation phase successfully demonstrated the transition from locally managed policies to a centralized domain-controlled security model. Although several technical challenges were encountered, including virtual disk handling, Active Directory structure issues, and policy application failures, each issue was systematically identified and resolved. This process reinforced the importance of correct configuration, controlled system modifications, and proper permissions management. Ultimately, the Group Policy was successfully implemented and validated, confirming that centralized policy enforcement can be effectively applied within an OT environment.
+
+ 
+
+ 
+
+ 
+
+ 
+
+7.0 Index
+
+ 
+
+Figure 1
+
+2.7
+
+ 
+
+Patching and Troubleshooting
+
+Patching is a critical component of cybersecurity. Keeping systems and software up to date ensures they remain secure and function at an optimal level. As cyber attackers and malicious technologies continue to evolve, it is equally important for antivirus tools and system capabilities to advance—ideally at an even faster pace—to effectively defend against emerging threats.
+
+This report outlines my experience with the patching process, specifically updating tablets with approved patches using the management console. The updates included both Windows operating system patches and McAfee antivirus updates.
+
+ 
+
+ 
+
+Problems Encountered
+
+One of the main challenges I faced was related to user permissions. The account I was logged into did not have permission to restart the devices, which affected three tablets.
+
+Two of the tablets eventually restarted outside of working hours.
+For the third tablet, I attempted multiple solutions, including adjusting the active working hours and trying different methods to initiate a restart, but these efforts were unsuccessful within the session.
+Ultimately, I resolved the issue by logging out of the user account. From the login screen, I was able to restart the tablet successfully
+ 
+
+2. Update Installation Error
+
+Another issue occurred when attempting to install updates. The system repeatedly returned an error message during installation. This issue was resolved by simply restarting the device, after which the update installed successfully. This indicates that pending system processes or temporary conflicts may have been preventing the update from completing.
+
+ 
+
+3. User Interface Limitations
+
+Working with the tablets presented usability challenges due to the small user interface. Although the devices run a full computer operating system, they are packaged in a tablet form factor, making navigation and management more difficult. The compact interface slowed down certain tasks and required more precision during troubleshooting.
+
+ 
+
+4. Antivirus Synchronization Issue
+
+A minor issue occurred during antivirus updates. After updating McAfee, the changes were not immediately synchronized with the management console. To resolve this, I had to manually access each tablet and open the Endpoint Security client to force synchronization. While not a critical problem, this added extra steps to the process.
+
+ 
+
+Purpose of These Activities
+
+The primary goal of performing patching and troubleshooting activities is to ensure system security, reliability, and compliance with organizational and industry standards. Regular updates reduce vulnerabilities, protect against known threats, and maintain system integrity.
+
+Additionally, part of this assessment involved evaluating the effectiveness of Group Policy implementation. This was done by validating applied policies using tools such as gpresult and comparing configurations against security standards like CIS Windows Benchmarks and ISA/IEC 62443-2-1 requirements. These frameworks provide guidelines to ensure systems are securely configured, especially in enterprise and operational technology (OT) environments.
+
+ 
+
+VM cmd Network config
+
+ 
+
+                
+
+ 
+
+# 1. Check Network Adapter
+
+Get-NetAdapter
+
+ 
+
+# 2. View IP Info
+
+Get-NetIPConfiguration
+
+Get-NetIPAddress
+
+ 
+
+# 3. Set New IP Address
+
+New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 192.168.1.50 -PrefixLength 24 -DefaultGateway 192.168.1.1
+
+ 
+
+# 4. Set DNS
+
+Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses ("8.8.8.8","8.8.4.4")
+
+ 
+
+# 5. Disable / Enable Adapter
+
+Disable-NetAdapter -Name "Ethernet" -Confirm:$false
+
+Enable-NetAdapter -Name "Ethernet"
+
+ 
+
+# 6. Test Connection
+
+Test-Connection -
+
+Test-NetConnection
+
+ 
+
+⚙️ What Happens During Execution
+
+Let’s walk through the process step-by-step:
+
+Step 1: Program is launched
+
+User runs an infected file.
+ 
+
+Step 2: Decryption routine executes
+
+Gains control immediately.
+Decrypts:
+Virus body
+Mutation engine
+ 
+
+Step 3: Virus body runs
+
+Now active in memory.
+Performs its main tasks:
+Spreads
+Executes payload
+ 
+
+Step 4: Mutation engine activates
+
+Generates a new decryption routine.
+Encrypts the virus body again with a new pattern.
+ 
+
+Step 5: Infects another program
+
+Inserts:
+New decryption routine (different!)
+Newly encrypted virus body
+ 
+
+🛡️ Why This Is Hard to Detect
+
+Traditional antivirus works using signatures (fixed patterns).
+
+Polymorphic viruses break this because:
+
+✅ The virus body is encrypted → no readable pattern
+
+✅ The decryption routine changes → no consistent code
+
+✅ Every copy looks different → no stable signature
+
+DHCP Configuration and Troubleshooting Report
+
+ 
+
+This activity focused on building and troubleshooting a small virtualized lab environment in Hyper-V consisting of two virtual machines: one server virtual machine intended to host Active Directory services and the DHCP role, and one client virtual machine intended to obtain its network configuration automatically through DHCP. Both virtual machines were connected to the same private virtual switch in Hyper-V so that they could communicate only with each other inside the lab environment without interference from an external network or home router. The objective was to install and configure the DHCP Server role on the Active Directory server, remove static IP configuration from the client, and verify that the client could successfully obtain an IP address automatically from the DHCP scope.
+
+ 
+
+At the beginning of the exercise, there was some uncertainty about the exact purpose of DHCP and how it should function in the environment. It was clarified that DHCP, or Dynamic Host Configuration Protocol, is responsible for automatically assigning IP addresses and related network settings such as subnet mask, default gateway, DNS server, and lease duration to client machines. A key question raised during the exercise was whether the DHCP scope should be the same as the client virtual machine’s IP address. This was clarified by explaining that the DHCP scope is not a single client IP but rather a pool or range of IP addresses that the server is allowed to assign to clients. The client should be configured to obtain an address automatically and then receive one available IP from within that defined range.
+
+ 
+
+During planning of the scope, several configuration items came up for discussion, including the IP address range, exclusion range, lease duration, delay, and DHCP options such as default gateway, domain name, DNS server, and WINS server. It was explained that the scope should contain a reasonable client address range, such as 192.168.1.100 through 192.168.1.200, while the server itself should have a static address outside that assignable client range. Exclusions were described as optional reservations within the range that DHCP should not hand out, and lease duration was left at the default setting as it was sufficient for a lab environment. Delay was identified as unnecessary in a single-DHCP-server setup and therefore should be set to zero. For DHCP options, DNS was particularly important because the server was also acting as the domain controller, so the DNS server address provided to clients should point back to the server itself. WINS was identified as unnecessary for the intended lab scenario.
+
+ 
+
+A significant point of confusion arose when the client virtual machine was found to have the IP address 192.168.1.1. This prompted a discussion on whether that address was expected. It was determined that this was likely not a valid DHCP assignment from the intended lab server and instead suggested either manual configuration or assignment by another DHCP source, such as a home router, in a different networking scenario. Because both machines were intended to communicate over a private Hyper-V switch, the expected behavior was that the client would obtain an address from the DHCP scope only after the DHCP service on the server had been configured correctly and the client had been set to obtain its IP automatically.
+
+ 
+
+As troubleshooting continued, attention turned to the server’s network configuration. The server was initially found to be using the address 192.168.1.50, but it was clarified that 192.168.1.10 was the correct intended IP address for the domain controller. Since the server was performing multiple roles in the lab, including domain controller, DHCP server, and DNS server, it was important that this machine maintain a static address and that the address be consistently referenced in the DHCP options. The recommendation was therefore to ensure that the server’s Ethernet adapter had a manually configured static IP of 192.168.1.10 with subnet mask 255.255.255.0, and that the preferred DNS server also point to 192.168.1.10. This ensured both Active Directory and DHCP options would align correctly.
+
+ 
+
+The next phase of the work involved step-by-step navigation in Server Manager to configure the server. The process included opening the Local Server view, accessing the Ethernet adapter configuration through Network Connections, opening the Ethernet properties, selecting Internet Protocol Version 4 (IPv4), and editing the adapter settings. Guidance was provided to set the static network information on the server and then proceed with DHCP role installation through the Add Roles and Features wizard. After installation, the DHCP post-installation configuration was identified as a required step in order to complete the setup properly in an Active Directory environment. This included authorization of the DHCP server and readiness to create and activate a new IPv4 scope.
+
+ 
+
+Once role installation was discussed, the DHCP scope creation process was outlined. A new scope was to be created under IPv4 with a client address range such as 192.168.1.100 to 192.168.1.200, using subnet mask 255.255.255.0. Optional exclusions could be added, and the lease duration could remain at the default value. The DHCP options needed to be configured so that the DNS server pointed to the domain controller at 192.168.1.10, and the domain name could be set if desired. The default gateway could be left blank in a fully isolated private lab if no router existed, although the exact setting would depend on whether external access was needed. The final step in this process was activation of the scope so that the server would begin offering leases to DHCP clients.
+
+ 
+
+The major technical difficulty encountered occurred on the client virtual machine when commands such as ipconfig /renew did not immediately return a valid configuration. At one point, the command output displayed only “Windows IP Configuration” and appeared to freeze, and later returned the message stating that an error occurred while renewing the Ethernet interface because the system was unable to contact the DHCP server and the request had timed out. This error was used to identify that the client was not successfully reaching the DHCP service on the server. The problem was narrowed down to two likely categories: either the client and server were not actually communicating over the private switch, or the DHCP service itself was not fully configured or active. To diagnose this, the recommendation was to verify that both VMs were definitely attached to the same private virtual switch in Hyper-V, ensure that the server’s DHCP service was running, verify that the DHCP scope was active, and check that the correct network adapter was bound in the DHCP console.
+
+ 
+
+A temporary troubleshooting method was also discussed involving assignment of a static IP address to the client, such as 192.168.1.50, so that basic connectivity to the server could be tested using a ping to 192.168.1.10. This was intended as a way to determine whether the problem was strictly DHCP-related or whether there was a broader Hyper-V network connectivity issue. It was clarified that the client having 192.168.1.50 was acceptable only as a temporary manual configuration for testing. Ultimately, the client should be set to obtain its IP address and DNS settings automatically once the DHCP server was fully operational. The goal was to return the client to DHCP mode and then use ipconfig /release and ipconfig /renew to request a lease from the server.
+
+ 
+
+In addition to the DHCP configuration work, there was a requirement from management to explore options for simulating suspicious or malicious behavior in the lab. This was interpreted not as creating or deploying actual malware, but as safely simulating characteristics of an infected or compromised host for defensive or monitoring purposes. Examples discussed included generating continuous network traffic, producing abnormal CPU usage, or simulating repeated scanning behavior to create observable indicators in the lab. This would allow testing of monitoring, alerting, or defensive tools without introducing actual harmful code into the environment.
+
+ 
+
+Overall, the work completed in this thread included understanding the purpose of DHCP, identifying the correct relationship between a DHCP scope and client IP assignment, confirming the use of a private Hyper-V switch for lab isolation, reviewing and planning the DHCP configuration values, identifying that the domain controller should use the static address 192.168.1.10, and beginning the server configuration process through Server Manager. The main difficulties encountered were confusion between static and dynamic client addressing, uncertainty about the meaning of scope and exclusions, and failure of the client to contact the DHCP server during renewal attempts. The next steps are to ensure the server’s static IP configuration is correct, complete DHCP role installation and post-installation configuration, create and activate the IPv4 scope, verify the DHCP service is running and bound to the correct adapter, and then return the client to automatic addressing so it can obtain a valid lease from the server.
+
+ 
+
+ 
+
+🟦 1. OT vs IT Security
+
+Key Differences
+
+Aspect
+
+IT Security
+
+OT Security
+
+Goal
+
+Confidentiality (data protection)
+
+Safety & Availability (human + physical systems)
+
+Downtime tolerance
+
+Acceptable (patch/reboot)
+
+Often unacceptable (continuous operations)
+
+Systems
+
+Servers, laptops, cloud
+
+PLCs, DCS, SCADA, SIS
+
+Risk
+
+Data breaches
+
+Physical damage, loss of life
+
+ 
+
+Critical Insight
+
+OT failures = real-world impact (explosions, plant shutdowns)
+Example: You cannot reboot a blast furnace safely during operation.
+Key Organizations
+
+CISA ICS-CERT: Provides advisories and incident response for industrial systems
+ 
+
+🟦 2. Purdue Reference Model (ISA-95)
+
+Levels Overview
+
+Level
+
+Description
+
+0
+
+Physical process (sensors, actuators)
+
+1
+
+Basic control (PLCs)
+
+2
+
+Supervisory control (HMI, SCADA)
+
+3
+
+Site operations (MES)
+
+4
+
+Enterprise IT (ERP, business systems)
+
+Why Segmentation Matters
+
+Prevents threats from IT reaching OT
+Limits lateral movement
+Reduces blast radius of attacks
+👉 Golden Rule:
+
+Strict separation between Level 3 (OT) and Level 4 (IT)
+
+ 
+
+🟦 3. OT Incident Case Studies
+
+Stuxnet (2010)
+
+Target: Iranian nuclear centrifuges
+Method: Modified PLC logic
+Impact: Physical destruction of equipment
+Triton / TRISIS (2017)
+
+Target: Safety Instrumented System (SIS)
+Goal: Disable safety controls → cause catastrophic failure
+Key lesson: Attackers targeted safety layer intentionally
+Ukraine Power Grid (2015)
+
+Attackers opened breakers remotely
+Result: Large-scale power outage
+Demonstrated OT remote compromise
+ 
+
+🟦 4. IEC 61511 — SIS Fundamentals
+
+What is SIS?
+
+A Safety Instrumented System protects against hazardous events
+Core Components
+
+Sensors (detect conditions)
+Logic solver (decide action)
+Final elements (valves, shutdown systems)
+SIL (Safety Integrity Level)
+
+SIL
+
+Risk Reduction
+
+SIL 1
+
+Low
+
+SIL 2
+
+Medium
+
+SIL 3
+
+High
+
+SIL 4
+
+Very High
+
+Key Concepts
+
+Proof testing: Ensures systems function as intended
+SIS must remain independent from DCS
+ 
+
+🟦 5. MOC (Management of Change) as Security Control
+
+Definition
+
+A formal process to manage system changes safely.
+
+Why It Matters for Security
+
+Unauthorized changes = cyber incident
+Prevents:
+Malicious configuration changes
+Accidental misconfigurations
+Examples
+
+Changing PLC logic
+Modifying SIS parameters
+Adding network connections
+👉 Rule: No change without approval + documentation
+
+ 
+
+🟦 6. DCS and OPC / Modbus Protocols
+
+DCS (Distributed Control System)
+
+Used for industrial process control (Level 2)
+Protocols
+
+Modbus
+
+No authentication
+No encryption
+Easy to spoof commands
+OPC (Classic)
+
+Widely used for data exchange
+Older versions lack strong security
+Risk
+
+Attackers can:
+Send fake commands
+Manipulate process values
+ 
+
+🟦 7. Third-Party System Risk
+
+Common Risks
+
+Vendor remote access (VPNs, modems)
+Unknown/undocumented assets
+Weak integration points
+Why Dangerous
+
+Third parties often bypass internal security controls
+Entry point for attackers
+Mitigation
+
+Monitor vendor access
+Use MFA + time-limited access
+Maintain asset visibility
+ 
+
+🟦 8. Asset Inventory Fundamentals
+
+Key Principle
+
+“You cannot protect what you don’t know you have.”
+
+What to Track
+
+Devices (PLCs, HMIs, RTUs)
+Software versions
+Network connections
+Ownership
+Benefits
+
+Identifies attack surface
+Enables patching & monitoring
+Supports incident response
+ 
+
+🟦 9. ISA/IEC 62443-2-1 — CSMS (Cybersecurity Management System)
+
+8 Security Program Elements (SPEs)
+
+Security policy
+Asset identification
+Risk assessment
+Security controls
+Monitoring & incident response
+System development & maintenance
+Training & awareness
+Continuous improvement
+Maturity Model
+
+Measures how well security practices are implemented and maintained
+ 
+
+🟦 10. MITRE ATT&CK for ICS
+
+What it is
+
+Framework of real-world attack techniques used in OT environments
+Categories
+
+Initial access
+Execution
+Persistence
+Lateral movement
+Impact (most critical in OT)
+Example Techniques
+
+Modify control logic
+Unauthorized command messaging
+Manipulation of process variables
+ 
+
+🟦 11. Professional Scoping
+
+Purpose
+
+Defines how a project is structured
+
+Key Elements
+
+Deliverables (reports, assessments)
+Timeline (milestones)
+Scope boundaries (in-scope vs out-of-scope)
+Why Important
+
+Prevents misunderstandings
+Avoids scope creep
+Ensures stakeholder alignment
+ 
+
+🟦 12. Primary Source Research Skills
+
+Key Sources
+
+NIST SP 800-82 → OT security guidance
+ISA/IEC standards → industry standards
+CISA advisories → real-world vulnerabilities
+Skill Focus
+
+Understanding difference between:
+Standards
+Guidelines
+Advisories
+Best Practice
+
+Always reference primary authoritative sources
+ 
+
+🟦 13. Threat Modelling for OT
+
+Goal
+
+Identify threats and map them to controls
+
+Process
+
+Identify assets (PLCs, networks)
+Identify threats (MITRE ATT&CK)
+Map vulnerabilities
+Apply controls
+Example
+
+Threat: Modify PLC logic
+Control: Access control + monitoring + MOC
+Key Frameworks
+
+MITRE ATT&CK for ICS
+NIST SP 800-82 (Chapter 5)
+ 
+
+✅ Quick Summary
+
+OT security focuses on safety and availability
+Segmentation (Purdue Model) is critical
+Real attacks (Stuxnet, Triton) show physical consequences
+Protocols like Modbus are inherently insecure
+MOC, asset inventory, and CSMS (ISA 62443) are core defenses
+Threat modeling + MITRE ATT&CK helps map risks effectively
+RADIUS Server (Remote Authentication Dial-In User Service) is a network protocol and system used for centralized authentication, authorization, and accounting (AAA). It is commonly used by organizations to manage user access to networks such as Wi‑Fi, VPNs, and remote connections. Instead of each device managing its own user database, the RADIUS server verifies user credentials (like username and password) from a central location, making management easier and more secure.
+ 
+How RADIUS Works:
+When a user tries to connect to a network (for example, a Wi‑Fi access point), the device (called a RADIUS client or Network Access Server) sends the user’s credentials to the RADIUS server. The server checks these credentials against its database or an external identity source like Active Directory. If the credentials are valid, the server sends back an Access-Accept message; if not, it returns an Access-Reject. This process ensures only authorized users can access the network.
+ 
+RADIUS Protocol Details:
+RADIUS operates over UDP (User Datagram Protocol), typically using port 1812 for authentication and 1813 for accounting. It uses shared secrets and encrypted passwords to secure communication between the client and server. Although only certain parts (like passwords) are encrypted, RADIUS is often paired with stronger security measures such as VPNs or WPA2/WPA3 Enterprise for better protection.
+ 
+Accounting and Monitoring:
+Besides authentication and authorization, RADIUS also tracks user activity through accounting. It records session details like login time, duration, data usage, and disconnection time. This information is useful for auditing, billing, and monitoring network usage.
+ 
+Summary:
+In simple terms, RADIUS acts like a central gatekeeper for network access. It verifies who the user is, decides what they are allowed to do, and logs their activity—all in one system, making it essential in enterprise network security.
+ 
+
+ 
+
+ 
+
+ICS (Industrial Control System)
+Systems used to control industrial processes (e.g., power plants, factories).
+
+ 
+
+ 
+
+1. SCADA (Supervisory Control and Data Acquisition)
+       System used to monitor and control remote industrial processes.
+
+├── RTU (Remote Terminal Unit)
+        │   Device that collects data from remote locations and sends it to SCADA.
+        │
+        ├── PLC (Programmable Logic Controller)
+        │   Controls local devices like sensors and actuators.
+        │
+        └── HMI (Human Machine Interface)
+            Interface where operators monitor and control the system.
+
+2. DCS (Distributed Control System)
+       System used to control processes within a single facility (e.g., refinery).
+
+├── Controller Nodes
+        │   Distributed controllers managing different parts of the plant.
+        │
+        ├── HMI (Human Machine Interface)
+        │   Operator interface for monitoring and control.
+        │
+        └── Sensors & Actuators
+            Devices that measure and control physical processes.
+
+3. PLC (Programmable Logic Controller)     
+
+ Smaller control systems focused on specific machines.
+
+└──  Executes logic to control machinery.
+
+ 
+
+OT (Operational Technology)
+Hardware/software that monitors and controls physical processes.
+
+├── ICS (Industrial Control System)
+    │   (Includes SCADA, DCS, PLC systems)
+    │
+    └── SIS (Safety Instrumented System)
+        System designed to prevent accidents.
+
+└── IPL (Independent Protection Layer)
+                A safety layer that reduces risk (e.g., automatic shutdown).
+
+ 
+
+Cybersecurity
+
+1. SOC (Security Operations Center)
+       Team responsible for monitoring and responding to threats.
+
+└── SIEM (Security Information and Event Management)
+            Tool used to collect and analyze logs.
+
+├── Alerts
+                │   Notifications of suspicious activity.
+                │
+                └── Tickets
+                    Tracked records of incidents or alerts.
+
+2. Network Security
+
+├── Firewall
+        │   Controls allowed/blocked network traffic.
+        │
+        ├── IDS (Intrusion Detection System)
+        │   Detects suspicious activity.
+        │
+        └── IPS (Intrusion Prevention System)
+            Detects and blocks malicious activity.
+
+3. Endpoint Security
+
+└── EDR (Endpoint Detection and Response)
+            Monitors and protects devices like PCs and servers.
+
+ 
+
+ICS Communication Protocols
+
+├── Modbus
+    │   Industrial communication protocol (not secure).
+    │
+    ├── DNP3 (Distributed Network Protocol 3)
+    │   Used in power and utility systems.
+    │
+    └── OPC (OLE for Process Control)
+        Standard for industrial data exchange.
+
+ 
+
+-> Key Takeaways (Quick Memory)
+
+ICS = umbrella
+SCADA (remote systems)
+DCS (plant systems)
+PLC (machine-level control)
+OT includes ICS + Safety systems
+SIS → uses IPL for protection
+Security stack
+SIEM → Alerts → Tickets
+IDS vs IPS (detect vs block)
