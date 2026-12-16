@@ -1,102 +1,563 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>[Your Name] | Engineering Portfolio</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f5f7fb;
-      color: #202938;
-      line-height: 1.6;
-    }
+    <title>Sai Vishwak Chiluvuri | OT Cybersecurity Portfolio</title>
 
-    header {
-      background: #152238;
-      color: white;
-      padding: 55px 20px;
-      text-align: center;
-    }
+    <style>
 
-    header h1 {
-      margin: 0;
-      font-size: 40px;
-    }
+        * {
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
 
-    header p {
-      color: #cbd5e1;
-    }
+        :root {
+            color-scheme: dark;
+            --ink: #f1f6fc;
+            --mint: #80efcb;
+            --line: #2a394a;
+            --muted: #b3c1d1;
+        }
 
-    main {
-      max-width: 850px;
-      margin: 35px auto;
-      padding: 0 20px;
-    }
+        body {
+            margin: 0;
+            background: #0a1019;
+            color: var(--ink);
+            font: 17px/1.65 system-ui, sans-serif;
+        }
 
-    section {
-      margin-bottom: 35px;
-    }
+        header, main, footer {
+            width: min(1140px, 90%);
+            margin: auto;
+        }
 
-    .project {
-      background: white;
-      padding: 18px;
-      margin: 15px 0;
-      border-radius: 10px;
-      box-shadow: 0 3px 12px #00000010;
-    }
+        header, footer, nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 22px;
+        }
 
-    a {
-      color: #1769aa;
-    }
-  </style>
+        header, footer {
+            padding: 24px 0;
+            font-size: 15px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--line);
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        a:hover, summary:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+        .brand, b, small, summary {
+            color: var(--mint);
+        }
+
+        .brand, small, footer {
+            font: 600 13px/1.55 ui-monospace, monospace;
+            letter-spacing: .07em;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            align-items: center;
+            gap: 5%;
+            padding: 76px 0;
+        }
+
+        h1, h2, h3, p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: clamp(42px, 5.1vw, 75px);
+            line-height: 1.04;
+            letter-spacing: -.055em;
+            margin: 20px 0 24px;
+        }
+
+        h2 {
+            font-size: clamp(29px, 3vw, 42px);
+            line-height: 1.2;
+            letter-spacing: -.04em;
+            margin: 10px 0 18px;
+        }
+
+        h3 {
+            font-size: 21px;
+            line-height: 1.3;
+            margin: 12px 0;
+        }
+
+        p {
+            color: var(--muted);
+            max-width: 68ch;
+        }
+
+        .cta {
+            display: inline-block;
+            margin-top: 28px;
+            background: var(--mint);
+            color: #071923;
+            font-weight: 650;
+            padding: 11px 19px;
+            border-radius: 7px;
+            transition: 0.3s;
+        }
+
+        .cta:hover {
+            color: #071923;
+            background: #abffe4;
+            transform: translateY(-3px);
+        }
+
+        figure {
+            margin: 0;
+            background: radial-gradient(
+                ellipse at 50% 30%,
+                #15333c,
+                transparent 70%
+            ), #0e1927;
+            border: 1px solid #334758;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        figcaption {
+            padding: 15px 20px;
+            border-top: 1px solid var(--line);
+            font: 13px/1.5 monospace;
+            color: var(--muted);
+        }
+
+        section, footer {
+            border-top: 1px solid var(--line);
+        }
+
+        section {
+            padding: 46px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            margin-top: 28px;
+        }
+
+        article {
+            border-top: 2px solid #345561;
+            padding-top: 18px;
+            transition: 0.3s;
+        }
+
+        article:hover {
+            border-color: var(--mint);
+            transform: translateY(-5px);
+        }
+
+        article p {
+            font-size: 16px;
+        }
+
+        details {
+            margin-top: 32px;
+            background: #111d2b;
+            border-radius: 12px;
+            padding: 19px 24px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 650;
+        }
+
+        details p {
+            margin-top: 14px;
+            max-width: 85ch;
+        }
+
+        footer {
+            color: var(--muted);
+            letter-spacing: 0;
+        }
+
+        @media(max-width: 790px) {
+
+            .hero, .grid {
+                grid-template-columns: 1fr;
+                gap: 28px;
+            }
+
+            .hero {
+                padding: 38px 0;
+            }
+
+            figure {
+                max-width: 520px;
+            }
+
+            nav {
+                gap: 13px;
+            }
+
+            header {
+                font-size: 14px;
+            }
+
+            section {
+                padding: 32px 0;
+            }
+
+            footer {
+                flex-wrap: wrap;
+            }
+        }
+
+    </style>
+
 </head>
 
-<body>
-  <header>
-    <h1>[Your Name]</h1>
-    <p>[Your degree or branch] | [Your area of interest]</p>
-  </header>
+<body id="top">
 
-  <main>
-    <section>
-      <h2>About Me</h2>
-      <p>
-        I’m an engineering student interested in [your interests].
-        I enjoy learning by building projects and solving practical problems.
-      </p>
-    </section>
+    <!-- Navigation -->
 
-    <section>
-      <h2>Projects</h2>
+    <header>
 
-      <div class="project">
-        <h3>[Project 1 name]</h3>
-        <p>[What the project does and what you learned or contributed.]</p>
-        <p><strong>Tools:</strong> [Tools or technologies used]</p>
-        <a href="[Link to project or GitHub repository]">View project</a>
-      </div>
+        <a class="brand" href="#top">
+            sknwkr<span aria-hidden="true">_</span>
+        </a>
 
-      <div class="project">
-        <h3>[Project 2 name]</h3>
-        <p>[What the project does and what you learned or contributed.]</p>
-        <p><strong>Tools:</strong> [Tools or technologies used]</p>
-        <a href="[Link to project or GitHub repository]">View project</a>
-      </div>
-    </section>
+        <nav>
+            <a href="#project">Project</a>
+            <a href="#about">About</a>
+            <a href="https://github.com/sknwkr">GitHub ↗</a>
+        </nav>
 
-    <section>
-      <h2>Skills</h2>
-      <p>[Programming languages, tools, and technical skills]</p>
-    </section>
+    </header>
 
-    <section>
-      <h2>Contact</h2>
-      <p>Email: <a href="mailto:your.email@example.com">your.email@example.com</a></p>
-      <p>GitHub: <a href="https://github.com/sknwkr">github.com/sknwkr</a></p>
-    </section>
-  </main>
+    <main>
+
+        <!-- Main Project -->
+
+        <div class="hero">
+
+            <div>
+
+                <small>OT SECURITY INTERNSHIP · LNG CANADA</small>
+
+                <h1>
+                    Active Directory<br>
+                    in an isolated lab
+                </h1>
+
+                <p>
+                    I’m Sai Vishwak Chiluvuri, a computer science student.
+                    I built a two-machine Windows lab on one laptop to
+                    explore how a workstation finds its domain controller
+                    and signs in without internet access.
+                </p>
+
+                <a class="cta" href="#project">
+                    Explore the project ↓
+                </a>
+
+            </div>
+
+            <!-- Network Architecture Diagram -->
+
+            <figure>
+
+                <svg viewBox="0 0 480 360"
+                     role="img"
+                     aria-label="Virtual network architecture using Hyper-V">
+
+                    <defs>
+
+                        <pattern id="dots"
+                                 width="16"
+                                 height="16"
+                                 patternUnits="userSpaceOnUse">
+
+                            <circle cx="8" cy="8" r=".85"
+                                    fill="#91bdd3" opacity=".22"/>
+
+                        </pattern>
+
+                    </defs>
+
+                    <rect width="480" height="360"
+                          fill="url(#dots)"/>
+
+                    <rect x="20" y="20"
+                          width="440" height="320"
+                          rx="14"
+                          fill="none"
+                          stroke="#537488"
+                          stroke-dasharray="5 5"/>
+
+                    <g font-family="monospace"
+                       font-size="13"
+                       fill="#a9c7d8">
+
+                        <text x="40" y="49">HYPER-V HOST</text>
+
+                        <text x="438" y="49"
+                              text-anchor="end"
+                              fill="#80efcb">
+                            OFFLINE
+                        </text>
+
+                    </g>
+
+                    <!-- Network Connections -->
+
+                    <path d="M240 139V169H130V207M240 169H350V207"
+                          fill="none"
+                          stroke="#80efcb"
+                          stroke-width="2"/>
+
+                    <g fill="#80efcb">
+
+                        <circle cx="130" cy="207" r="4"/>
+                        <circle cx="350" cy="207" r="4"/>
+                        <circle cx="240" cy="169" r="4"/>
+
+                    </g>
+
+                    <!-- Virtual Machines -->
+
+                    <g fill="#102735" stroke="#589587">
+
+                        <rect x="128" y="75"
+                              width="224" height="64" rx="9"/>
+
+                        <rect x="36" y="208"
+                              width="188" height="111" rx="10"/>
+
+                        <rect x="256" y="208"
+                              width="188" height="111" rx="10"/>
+
+                    </g>
+
+                    <!-- Device Icons -->
+
+                    <g fill="none"
+                       stroke="#80efcb"
+                       stroke-width="2"
+                       stroke-linejoin="round">
+
+                        <path d="M211 92H269V103H211Z
+                                 M219 97h5m5 0h5m5 0h5m5 0h5"/>
+
+                        <path d="M111 225h38v13h-38z
+                                 M111 241h38v13h-38z
+                                 M117 231h5M117 247h5
+                                 M330 225h40v25h-40z
+                                 M350 250v6m-11 0h22"/>
+
+                    </g>
+
+                    <!-- Network Labels -->
+
+                    <g text-anchor="middle"
+                       font-family="system-ui,sans-serif"
+                       font-size="16"
+                       font-weight="600"
+                       fill="#effaff">
+
+                        <text x="240" y="126">
+                            Private virtual switch
+                        </text>
+
+                        <text x="130" y="279">
+                            Domain controller
+                        </text>
+
+                        <text x="350" y="279">
+                            Windows client
+                        </text>
+
+                        <g fill="#afc7d5"
+                           font-size="14"
+                           font-weight="400">
+
+                            <text x="130" y="301">
+                                Active Directory + DNS
+                            </text>
+
+                            <text x="350" y="301">
+                                Joined to the domain
+                            </text>
+
+                        </g>
+
+                    </g>
+
+                </svg>
+
+                <figcaption>
+                    Fig. 01 &nbsp; / &nbsp; Virtual lab architecture
+                </figcaption>
+
+            </figure>
+
+        </div>
+
+        <!-- Project Details -->
+
+        <section id="project">
+
+            <small>01 / PROJECT NOTES</small>
+
+            <h2>
+                From two virtual machines to a working domain
+            </h2>
+
+            <p>
+                My goal was to manage sign-ins from one place while
+                keeping the lab separate from external networks.
+                I used one virtual machine as the server and the
+                other as a workstation.
+            </p>
+
+            <div class="grid">
+
+                <article>
+
+                    <small>01 / NETWORK</small>
+
+                    <h3>Connect the machines</h3>
+
+                    <p>
+                        I created a private switch in Hyper-V and
+                        connected both virtual machines to it.
+                        They could communicate with each other
+                        without an internet connection.
+                    </p>
+
+                </article>
+
+                <article>
+
+                    <small>02 / IDENTITY</small>
+
+                    <h3>Join the domain</h3>
+
+                    <p>
+                        I set up Active Directory Domain Services
+                        and DNS on Windows Server. I pointed the
+                        client to the lab’s DNS server so it could
+                        locate the domain controller and join
+                        the domain.
+                    </p>
+
+                </article>
+
+                <article>
+
+                    <small>03 / POLICY</small>
+
+                    <h3>Review endpoint settings</h3>
+
+                    <p>
+                        I exported Group Policy settings for a
+                        compliance review. This helped me understand
+                        how administrators can check security
+                        settings across field laptops.
+                    </p>
+
+                </article>
+
+            </div>
+
+            <!-- Troubleshooting Section -->
+
+            <details open>
+
+                <summary>
+                    Troubleshooting a missing DHCP lease
+                </summary>
+
+                <p>
+                    The client couldn’t get an IP address automatically.
+                    I needed to work out whether the virtual machines
+                    could reach each other before digging into the
+                    DHCP configuration.
+                </p>
+
+                <p>
+                    I temporarily assigned the client a static IP
+                    address to check connectivity independently
+                    of DHCP. I also reviewed the virtual switch,
+                    the range of addresses DHCP could assign and
+                    the network adapter the service was using.
+                </p>
+
+                <p>
+                    <b>What I learned</b>
+                    &nbsp; A static address let me investigate two
+                    questions separately. Could the machines
+                    communicate? Could the server assign an
+                    address automatically?
+                </p>
+
+            </details>
+
+        </section>
+
+        <!-- About Me -->
+
+        <section id="about">
+
+            <small>02 / ABOUT</small>
+
+            <h2>Sai Vishwak Chiluvuri</h2>
+
+            <p>
+                I study Computer Science and Engineering at GITAM
+                Hyderabad. During my operational technology (OT)
+                security internship at LNG Canada, I explored how
+                network configuration and identity management
+                affect the computers people use in industrial
+                settings. This project was built in a virtual
+                training lab.
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+
+    <footer>
+
+        <a href="https://github.com/sknwkr">
+            github.com/sknwkr ↗
+        </a>
+
+        <a href="#top">Back to top ↑</a>
+
+    </footer>
+
 </body>
+
 </html>
