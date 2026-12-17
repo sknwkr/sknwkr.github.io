@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Project Sentinel | Sai Vishwak Chiluvuri</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0a111b;color:#eef5f9;font:17px/1.65 system-ui,sans-serif;--green:#80efcb;--line:#2a3a4b}main,header,footer{width:min(1100px,90%);margin:auto}header,footer,nav,.row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px}header,footer{padding:24px 0;font-size:15px}nav{gap:20px}header{border-bottom:1px solid var(--line)}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;color:var(--green)}small,.brand,code{color:var(--green);font:600 14px/1.6 monospace;letter-spacing:.045em}h1,h2,h3{line-height:1.1;letter-spacing:-.04em;margin:16px 0}h1{font-size:clamp(40px,6vw,76px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:23px;margin-top:28px}p,li,td{color:#b9c9d9}p{max-width:70ch}section,footer{border-top:1px solid var(--line)}section{padding:42px 0}.intro{padding:64px 0 52px}.intro p{font-size:20px;max-width:62ch}.card{display:grid;grid-template-columns:1.2fr 1fr;background:#101d2c;border:1px solid #32485c;border-radius:18px;overflow:hidden;margin:20px 0 30px;align-items:center}.copy{padding:clamp(20px,4vw,44px)}.button{display:inline-block;padding:12px 18px;border-radius:7px;background:var(--green);color:#09211d;font-weight:650;margin-top:12px}.button:hover{background:white;color:#09211d}.art{display:grid;place-items:center;background:radial-gradient(ellipse,#1b4250,transparent 75%),radial-gradient(#345061 1px,transparent 1px);background-size:auto,18px 18px;height:100%;padding:25px}svg,img{width:100%;display:block}.reading{max-width:890px}.reading p{max-width:78ch}.links a,summary{color:var(--green)}.links{justify-content:flex-start;gap:18px;margin-top:28px;font-size:15px}figure{margin:24px 0}figure img{border-radius:10px}figcaption,footer{font-size:14px;color:#abc0d4;margin-top:14px}aside,details{padding:20px;background:#112131;border-radius:10px;margin:22px 0}aside{border-left:3px solid var(--green)}summary{cursor:pointer;font-weight:bold}.table{overflow:auto}table{border-collapse:collapse;width:100%;font-size:16px}th,td{padding:13px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--green)}li{margin-bottom:12px}strong{color:#eef5f9}code{overflow-wrap:anywhere}.docs a{display:block;padding:16px 0;color:var(--green);border-bottom:1px solid var(--line)}@media(max-width:720px){.card{grid-template-columns:1fr}.intro{padding:40px 0}.art{padding:12px}svg{max-width:350px}nav{gap:12px}header{font-size:14px}section{padding:32px 0}th,td{padding:9px}body{font-size:16px}}.demo{background:#101d2c;padding:clamp(14px,4vw,32px);border:1px solid var(--line);border-radius:18px}.demo svg{max-width:580px;margin:auto}.controls{display:grid;grid-template-columns:1fr 1fr;gap:24px}input{width:100%;accent-color:var(--green)}output{color:var(--green);font-family:monospace}pre{white-space:pre-wrap;color:#ffcb92;overflow-wrap:anywhere;font-size:15px}button{font:inherit;border:0;cursor:pointer}h3{letter-spacing:-.02em}@media(max-width:550px){.controls{grid-template-columns:1fr;gap:10px}}</style></head>
+<body id="top">
+<header><a class="brand" href="index.html">sknwkr_</a><nav><a href="index.html#projects">Projects</a><a href="index.html#about">About</a><a href="https://github.com/sknwkr">GitHub ↗</a></nav></header>
+<main class="reading"><div class="intro"><a class="brand" href="index.html#projects">← All projects</a>
+<h1>Project Sentinel</h1><small>ARDUINO ULTRASONIC SCANNER · PROTOTYPE</small>
+<p>I mounted an ultrasonic sensor on a servo and used Python to draw a map of nearby objects. The servo moved and the plot ran briefly. Then the readings stopped.</p>
+<nav class="links"><a href="#demo">Try the display</a><a href="#build">Hardware</a><a href="#signal">Data flow</a><a href="#debug">Debugging</a><a href="#next">Next steps</a></nav></div>
+<section id="demo"><small>01 / INTERACTIVE EXAMPLE</small><h2>From two numbers to a dot</h2>
+<p>Move the angle slider to turn the green line. Change the distance to move the amber dot along it. This browser simulation uses example readings. The physical prototype sends its measurements to a separate Python program.</p>
+<div class="demo"><svg viewBox="0 0 440 265" role="img" aria-label="Illustrative ultrasonic scan with range rings every 25 centimetres">
+<g fill="none" stroke="#427377"><path d="M175 212a45 45 0 0 1 90 0"/><path d="M130 212a90 90 0 0 1 180 0"/><path d="M85 212a135 135 0 0 1 270 0"/><path d="M40 212a180 180 0 0 1 360 0"/><path d="M220 212L400.00 212.00"/><text x="420.00" y="217.00" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">0°</text><path d="M220 212L375.88 122.00"/><text x="393.21" y="118.00" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">30°</text><path d="M220 212L310.00 56.12"/><text x="320.00" y="45.53" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">60°</text><path d="M220 212L220.00 32.00"/><text x="220.00" y="19.00" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">90°</text><path d="M220 212L130.00 56.12"/><text x="120.00" y="45.53" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">120°</text><path d="M220 212L64.12 122.00"/><text x="46.79" y="118.00" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">150°</text><path d="M220 212L40.00 212.00"/><text x="20.00" y="217.00" fill="#b5cedc" stroke="none" text-anchor="middle" font-size="12">180°</text></g><g fill="#a3c9cf" font-size="11" text-anchor="middle"><text x="265" y="230">25</text><text x="310" y="230">50</text><text x="355" y="230">75</text><text x="400" y="230">100</text><text x="220" y="255" font-family="monospace" letter-spacing="2">SIMULATED SCAN · CM</text></g>
+<g id="arm" transform="rotate(-59 220 212)"><path d="M220 212L398 237A180 180 0 0 0 400 212Z" fill="#80efcb" opacity=".24"/><path d="M220 212H400" stroke="#80efcb" stroke-width="2"/><circle id="point" cx="328" cy="212" r="11" fill="#ffb878" opacity=".25"/><circle id="dot" cx="328" cy="212" r="5" fill="#ffb878"/></g><circle cx="220" cy="212" r="4" fill="#80efcb"/></svg>
+<div class="controls"><label>Servo angle &nbsp;<output id="ang">59°</output><input id="angle" type="range" min="15" max="165" step="2" value="59"></label>
+<label>Distance &nbsp;<output id="dist">60 cm</output><input type="range" id="distance" min="2" max="100" value="60"></label></div>
+<div class="row"><div>Serial line &nbsp;<output id="packet">59,60.00</output></div><button class="button" type="button" id="sweep">Start sweep</button></div></div>
+<p>The chart covers a half circle. My sketch commands the servo from 15° to 165°, giving a 150° sweep. The chart’s outer ring represents 100 cm.</p></section>
+<section id="build"><small>02 / HARDWARE</small><h2>One sensor, many directions</h2>
+<p>I wanted to see where an object was relative to the board. The HC-SR04 measures distance using sound. The SG90 servo points it in different directions, giving each distance a corresponding angle. This produces a radar-style display using ultrasound.</p>
+<table><thead><tr><th>Component</th><th>Connection</th><th>Job</th></tr></thead><tbody>
+<tr><td>Arduino Uno</td><td>USB</td><td>Controls the sweep and sends measurements to Linux Mint.</td></tr>
+<tr><td>SG90 servo</td><td>D9</td><td>Turns the sensor in 2° steps.</td></tr>
+<tr><td>HC-SR04 trigger</td><td>D10</td><td>Starts a measurement with a 10 µs pulse.</td></tr>
+<tr><td>HC-SR04 echo</td><td>D11</td><td>Reports the round-trip travel time.</td></tr></tbody></table></section>
+<section id="signal"><small>03 / SOFTWARE</small><h2>How the reading reaches the screen</h2>
+<ol><li><strong>Position.</strong> The Arduino sketch commands a new angle, pauses for the servo to settle and triggers the sensor. At the edge of the sweep it reverses direction.</li>
+<li><strong>Measure.</strong> The sketch times the echo pulse. Sound travels about 0.0343 cm per microsecond. Dividing by two accounts for the trip to the object and back.</li>
+<li><strong>Transmit.</strong> At 9600 baud, the Arduino sends one comma-separated pair per line. The first number is the commanded angle in degrees and the second is the distance in centimetres.</li>
+<li><strong>Plot.</strong> On Linux Mint, pySerial reads the stream. Python uses NumPy and Matplotlib to place each point on a polar plot, with the angle setting its direction and the distance setting its radius.</li></ol>
+<aside><strong>Example calculation</strong><p>An echo lasting 3,500 µs gives 3,500 × 0.0343 ÷ 2 ≈ 60 cm. At 59°, that places the dot near the position shown when the demo opens.</p></aside>
+<details><summary>Why a missing echo is different from a missing port</summary><p>The revised sketch waits up to 30,000 µs for an echo and returns <code>-1</code> on timeout. That still produces a serial message. A lost connection can stop the messages entirely, so the display cannot tell where the sensor is pointing.</p></details></section>
+<section id="debug"><small>04 / DEBUGGING LOG</small><h2>Why did the display freeze?</h2>
+<h3>First the sketch wouldn’t compile</h3><pre>Servo.h: No such file or directory</pre><p>The IDE couldn’t find the Servo library. Once I got past the build issue, I could see the motor turning. That confirmed motion, but I still needed a continuous stream of sensor readings.</p>
+<h3>Then the upload port disappeared</h3><pre>avrdude: cannot open port /dev/ttyACM0</pre>
+<p>The sketch compiled, but the uploader could not open the device. I got the board communicating again and ran the Python display. Both the raw readings and the display later stopped after running briefly.</p>
+<h3>The traceback pointed to serial input</h3><pre>OSError: [Errno 5] Input/output error
+SerialException: device reports readiness to read but returned no data</pre>
+<p>The error appeared in a Tkinter callback. Following the traceback showed that the update function was checking <code>arduino.in_waiting</code> when the serial operation failed. Another run failed while reading data.</p>
+<h3>Checking the device outside Python</h3><pre>lsof: status error on /dev/ttyACM0: No such file or directory</pre><p>At that moment Linux had no device at the expected path. The board might have disconnected or reappeared under a different port. This explained why the program could no longer read from its original connection.</p>
+<aside><strong>Open issue</strong><p>I haven’t confirmed the root cause. Servo power draw, a loose connection and the USB cable are possible explanations. The missing port alone cannot distinguish between them.</p></aside></section>
+<section id="next"><small>05 / NEXT STEPS</small><h2>Isolate one variable at a time</h2>
+<p>I plan to run each configuration for five minutes, disconnecting power before changing the wiring. I’ll record when the port disappears, whether it returns under a different name and when readings stop.</p>
+<ol><li><strong>Board only.</strong> Establish whether the USB connection stays available.</li><li><strong>Board and sensor.</strong> Check whether readings continue with the servo disconnected.</li><li><strong>Full assembly.</strong> Reconnect the servo and compare the result. If only this setup fails, investigate power and wiring. If the board alone disconnects, try another cable and USB port.</li></ol>
+<p>On the software side, I want the display to pause and show a disconnected status when readings stop, so a stale point doesn’t look like a current measurement.</p></section>
+<a class="button" href="index.html#projects">← Back to projects</a></main>
+<script>
+const get=id=>document.getElementById(id),a=get('angle'),d=get('distance'),button=get('sweep');
+let timer=null,step=2;
+function render(){
+ get('arm').setAttribute('transform','rotate(-'+a.value+' 220 212)');
+ for(const id of ['dot','point'])get(id).setAttribute('cx',220+1.8*Number(d.value));
+ get('ang').value=a.value+'°'; get('dist').value=d.value+' cm';
+ get('packet').value=a.value+','+Number(d.value).toFixed(2);
+}
+function stop(){clearInterval(timer);timer=null;button.textContent='Start sweep'}
+a.oninput=()=>{stop();render()};d.oninput=render;
+button.onclick=()=>{if(timer!==null){stop();return}
+ button.textContent='Pause sweep';timer=setInterval(()=>{
+ if(+a.value>=165)step=-2;if(+a.value<=15)step=2;
+ a.value=Number(a.value)+step;render()},100)};
+render();
+</script><footer><a href="index.html">Sai Vishwak Chiluvuri</a><a href="#top">Back to top ↑</a></footer>
+</body></html>
